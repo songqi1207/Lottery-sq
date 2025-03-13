@@ -1,59 +1,53 @@
 package com.songqi.lottery.domain.strategy.service.draw.impl;
 
-import com.songqi.lottery.domain.strategy.model.aggregates.StrategyRich;
-import com.songqi.lottery.domain.strategy.model.req.DrawReq;
-import com.songqi.lottery.domain.strategy.model.res.DrawResult;
+import com.alibaba.fastjson.JSON;
 import com.songqi.lottery.domain.strategy.repository.IStrategyRepository;
 import com.songqi.lottery.domain.strategy.service.algorithm.IDrawAlgorithm;
 import com.songqi.lottery.domain.strategy.service.draw.BaseDraw;
-import com.songqi.lottery.domain.strategy.service.draw.IDrawExec;
-import com.songqi.lottery.infrastructure.po.Award;
-import com.songqi.lottery.infrastructure.po.Strategy;
-import com.songqi.lottery.infrastructure.po.StrategyDetail;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Date:2025/3/13
  * Author：songqi
- * Description:
+ * Description:抽奖过程方法实现
  */
 @Slf4j
 @Service("drawExec")
-public class DrawExec extends BaseDraw implements IDrawExec {
+public class DrawExec extends BaseDraw  {
+
     @Resource
     private IStrategyRepository strategyRepository;
-
+    @Override
+    protected List<String> queryExcludeAwardIds(Long strategyId) {
+        List<String> awardList = strategyRepository.queryNoStockStrategyAwardList(strategyId);
+        log.info("执行抽奖策略 strategyId：{}，无库存排除奖品列表ID集合 awardList：{}", strategyId, JSON.toJSONString(awardList));
+        return awardList;
+    }
 
     @Override
-    public DrawResult doDrawExec(DrawReq req) {
-        log.info("执行抽奖策略开始，strategyId：{}",req.getStrategyId());
+    protected String drawAlgorithm(Long strategyId, IDrawAlgorithm drawAlgorithm, List<String> excludeAwardIds) {
+        // 执行抽奖
+        String awardId = drawAlgorithm.randomDraw(strategyId, excludeAwardIds);
 
-        //1. 获取抽奖策略配置数据
-        Long strategyId = req.getStrategyId();
-        StrategyRich strategyRich = strategyRepository.queryStrategyRich(strategyId);
-        Strategy strategy = strategyRich.getStrategy();
-        List<StrategyDetail> strategyDetailList = strategyRich.getStrategyDetailList();
+        // 判断抽奖结果
+        if (null == awardId) {
+            return null;
+        }
 
-        //2. 校验和初始化数据
-        Integer strategyMode = strategy.getStrategyMode();
-        checkAndInitRateData(strategyId, strategyMode, strategyDetailList);
+        /*
+         * 扣减库存，暂时采用数据库行级锁的方式进行扣减库存，后续优化为 Redis 分布式锁扣减 decr/incr
+         * 注意：通常数据库直接锁行记录的方式并不能支撑较大体量的并发，但此种方式需要了解，因为在分库分表下的正常数据流量下的个人数据记录中，是可以使用行级锁的，因为他只影响到自己的记录，不会影响到其他人
+         */
+        boolean isSuccess = strategyRepository.deductStock(strategyId, awardId);
 
-        //3. 根据策略方式抽奖
-        IDrawAlgorithm drawAlgorithm = drawAlgorithmMap.get(strategyMode);
-        String awardId = drawAlgorithm.randomDraw(strategyId, new ArrayList<>());
-
-        //4. 获取奖品信息
-        Award award = strategyRepository.queryAwardInfo(awardId);
-        String uId = req.getuId();
-        String awardName = award.getAwardName();
-        log.info("抽奖成功，中奖用户：{} 奖品ID：{} 奖品名称：{}", uId, awardId, awardName);
-        //5. 返回结果
-        return new DrawResult(uId, strategyId, awardId, awardName);
-
+        // 返回结果，库存扣减成功返回奖品ID，否则返回NULL 「在实际的业务场景中，如果中奖奖品库存为空，则会发送兜底奖品，比如各类券」
+        return isSuccess ? awardId : null;
     }
+
+
+
 }

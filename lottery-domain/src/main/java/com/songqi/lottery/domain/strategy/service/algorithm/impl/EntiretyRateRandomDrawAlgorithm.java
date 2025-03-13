@@ -42,7 +42,7 @@ public class EntiretyRateRandomDrawAlgorithm extends BaseAlgorithm {
         }
 
         //2. 提前判断奖品余量
-        if(awardRateVOList.size() == 0)return "";
+        if(awardRateVOList.size() == 0)return null;
         if(awardRateVOList.size() == 1)return awardRateVOList.get(0).getAwardId();
 
         //3. 随机数生成
@@ -50,7 +50,7 @@ public class EntiretyRateRandomDrawAlgorithm extends BaseAlgorithm {
         int randomVal = secureRandom.nextInt(rate.intValue() + 1);
 
         //4. 根据随机数获取奖品
-        String awardId = "";
+        String awardId = null;
         int cur = 0;
         for(AwardRateVO awardRateVO : awardRateVOList){
             //a. 计算当前奖品在剩余奖品中的概率范围值，并将其转换为整数百分比形式。

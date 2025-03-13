@@ -1,31 +1,49 @@
 package com.songqi.lottery.domain.strategy.model.res;
 
+import com.songqi.lottery.common.Constants;
+import com.songqi.lottery.domain.strategy.model.vo.DrawAwardVO;
+
 /**
  * Date:2025/3/13
  * Author：songqi
  * Description:策略请求数据
  */
 public class DrawResult {
-    // 用户ID
+    /**
+     * 用户ID
+     */
     private String uId;
 
-    // 策略ID
+    /**
+     * 策略ID
+     */
     private Long strategyId;
 
-    // 奖品ID
-    private String awardId;
+    /**
+     * 中奖状态：0未中奖、1已中奖、2兜底奖 Constants.DrawState
+     */
+    private Integer drawState = Constants.DrawState.FAIL.getCode();
 
-    // 奖品名称
-    private String awardName;
+    /**
+     * 中奖奖品信息
+     */
+    private DrawAwardVO drawAwardVO;
 
     public DrawResult() {
     }
 
-    public DrawResult(String uId, Long strategyId, String awardId, String awardName) {
+    public DrawResult(String uId, Long strategyId, Integer drawState) {
         this.uId = uId;
         this.strategyId = strategyId;
-        this.awardId = awardId;
-        this.awardName = awardName;
+        this.drawState = drawState;
+    }
+
+
+    public DrawResult(String uId, Long strategyId, Integer drawState, DrawAwardVO drawAwardVO) {
+        this.uId = uId;
+        this.strategyId = strategyId;
+        this.drawState = drawState;
+        this.drawAwardVO = drawAwardVO;
     }
 
     public String getuId() {
@@ -44,19 +62,19 @@ public class DrawResult {
         this.strategyId = strategyId;
     }
 
-    public String getAwardId() {
-        return awardId;
+    public Integer getDrawState() {
+        return drawState;
     }
 
-    public void setRewardId(String awardId) {
-        this.awardId = awardId;
+    public void setDrawState(Integer drawState) {
+        this.drawState = drawState;
     }
 
-    public String getAwardName() {
-        return awardName;
+    public DrawAwardVO getDrawAwardVO() {
+        return drawAwardVO;
     }
 
-    public void setAwardName(String awardName) {
-        this.awardName = awardName;
+    public void setDrawAwardInfo(DrawAwardVO drawAwardVO) {
+        this.drawAwardVO = drawAwardVO;
     }
 }
