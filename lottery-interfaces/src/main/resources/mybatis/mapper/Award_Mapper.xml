@@ -10,12 +10,11 @@
         <result column="award_content" property="awardContent"/>
         <result column="create_time" property="createTime"/>
         <result column="update_time" property="updateTime"/>
-        <result column="award_count" property="awardCount"/>
     </resultMap>
 
     <select id="queryAwardInfo" parameterType="java.lang.String" resultMap="awardMap">
         SELECT
-            id, award_id, award_type, award_name, award_content,create_time, update_time, award_count
+            id, award_id, award_type, award_name, award_content
         FROM award
         WHERE award_id = #{awardId}
     </select>

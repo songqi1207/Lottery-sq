@@ -1,7 +1,5 @@
 package com.songqi.lottery.domain.strategy.model.vo;
 
-import java.util.Date;
-
 /**
  * Date:2025/3/13
  * Author：songqi
@@ -28,27 +26,10 @@ public class DrawAwardVO {
      */
     private String awardContent;
 
-    /**
-     * 策略方式（1:单项概率、2:总体概率）
-     */
-    private Integer strategyMode;
-
-    /**
-     * 发放奖品方式（1:即时、2:定时[含活动结束]、3:人工）
-     */
-    private Integer grantType;
-    /**
-     * 发奖时间
-     */
-    private Date grantDate;
-
     public DrawAwardVO() {
     }
-    public DrawAwardVO(String awardId,  String awardName) {
-        this.awardId = awardId;
-        this.awardName = awardName;
-    }
-    public DrawAwardVO(String awardId, Integer awardType, String awardName, String awardContent) {
+
+    public DrawAwardVO(String awardId, Integer awardType, String awardName,String awardContent) {
         this.awardId = awardId;
         this.awardType = awardType;
         this.awardName = awardName;
@@ -85,42 +66,5 @@ public class DrawAwardVO {
 
     public void setAwardContent(String awardContent) {
         this.awardContent = awardContent;
-    }
-
-    public Integer getStrategyMode() {
-        return strategyMode;
-    }
-
-    public void setStrategyMode(Integer strategyMode) {
-        this.strategyMode = strategyMode;
-    }
-
-    public Integer getGrantType() {
-        return grantType;
-    }
-
-    public void setGrantType(Integer grantType) {
-        this.grantType = grantType;
-    }
-
-    public Date getGrantDate() {
-        return grantDate;
-    }
-
-    public void setGrantDate(Date grantDate) {
-        this.grantDate = grantDate;
-    }
-
-    @Override
-    public String toString() {
-        return "DrawAwardVO{" +
-                "awardId='" + awardId + '\'' +
-                ", awardType=" + awardType +
-                ", awardName='" + awardName + '\'' +
-                ", awardContent='" + awardContent + '\'' +
-                ", strategyMode=" + strategyMode +
-                ", grantType=" + grantType +
-                ", grantDate=" + grantDate +
-                '}';
     }
 }

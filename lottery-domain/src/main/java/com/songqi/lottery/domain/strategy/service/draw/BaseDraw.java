@@ -124,7 +124,7 @@ public abstract class BaseDraw extends DrawStrategySupport implements IDrawExec{
         }
 
         Award award = super.queryAwardInfoByAwardId(awardId);
-        DrawAwardVO drawAwardVO = new DrawAwardVO(award.getAwardId(), award.getAwardName());
+        DrawAwardVO drawAwardVO = new DrawAwardVO(award.getAwardId(), award.getAwardType(), award.getAwardName(), award.getAwardContent());
         log.info("执行策略抽奖完成【已中奖】，用户：{} 策略ID：{} 奖品ID：{} 奖品名称：{}", uId, strategyId, awardId, award.getAwardName());
 
         return new DrawResult(uId, strategyId, Constants.DrawState.SUCCESS.getCode(), drawAwardVO);

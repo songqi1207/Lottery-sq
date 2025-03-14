@@ -1,7 +1,14 @@
 package com.songqi.lottery.test;
 
 import com.alibaba.fastjson.JSON;
+import com.songqi.lottery.common.Constants;
+import com.songqi.lottery.domain.award.model.req.GoodsReq;
+import com.songqi.lottery.domain.award.model.res.DistributionRes;
+import com.songqi.lottery.domain.award.service.facotory.DistributionGoodsFactory;
+import com.songqi.lottery.domain.award.service.goods.IDistributionGoods;
 import com.songqi.lottery.domain.strategy.model.req.DrawReq;
+import com.songqi.lottery.domain.strategy.model.res.DrawResult;
+import com.songqi.lottery.domain.strategy.model.vo.DrawAwardVO;
 import com.songqi.lottery.domain.strategy.service.draw.IDrawExec;
 import com.songqi.lottery.infrastructure.dao.IActivityDao;
 import com.songqi.lottery.infrastructure.dao.IAwardDao;
@@ -36,6 +43,9 @@ public class SpringRunnerTest {
 
     @Resource
     private IAwardDao awardDao;
+    @Resource
+    private DistributionGoodsFactory distributionGoodsFactory;
+
     @Test
     public void test_queryAwardById() {
         awardDao.queryAwardInfo("1");
@@ -48,7 +58,29 @@ public class SpringRunnerTest {
         drawExec.doDrawExec(new DrawReq("小蜗牛", 10001L));
         drawExec.doDrawExec(new DrawReq("八杯水", 10001L));
     }
+    @Test
+    public void test_award() {
 
+        // 执行抽奖
+        DrawResult drawResult = drawExec.doDrawExec(new DrawReq("小傅哥", 10001L));
+
+        // 判断抽奖结果
+        Integer drawState = drawResult.getDrawState();
+        if (Constants.DrawState.FAIL.getCode().equals(drawState)) {
+            log.info("未中奖 DrawAwardInfo is null");
+            return;
+        }
+
+        // 封装发奖参数，orderId：2109313442431 为模拟ID，需要在用户参与领奖活动时生成
+        DrawAwardVO drawAwardVO = drawResult.getDrawAwardVO();
+        GoodsReq goodsReq = new GoodsReq(drawResult.getuId(), "2109313442431", drawAwardVO.getAwardId(), drawAwardVO.getAwardName(), drawAwardVO.getAwardContent());
+
+        // 根据 awardType 从抽奖工厂中获取对应的发奖服务
+        IDistributionGoods distributionGoodsService = distributionGoodsFactory.getDistributionGoodsService(drawAwardVO.getAwardType());
+        DistributionRes distributionRes = distributionGoodsService.doDistribution(goodsReq);
+
+        log.info("测试结果：{}", JSON.toJSONString(distributionRes));
+    }
     @Test
     public void test_insert() {
         Activity activity = new Activity();

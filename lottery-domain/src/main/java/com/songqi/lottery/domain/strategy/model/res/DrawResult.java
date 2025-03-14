@@ -74,7 +74,7 @@ public class DrawResult {
         return drawAwardVO;
     }
 
-    public void setDrawAwardInfo(DrawAwardVO drawAwardVO) {
+    public void setDrawAwardVO(DrawAwardVO drawAwardVO) {
         this.drawAwardVO = drawAwardVO;
     }
 }
