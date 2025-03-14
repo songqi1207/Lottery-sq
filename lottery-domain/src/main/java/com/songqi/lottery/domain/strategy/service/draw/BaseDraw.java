@@ -1,15 +1,15 @@
 package com.songqi.lottery.domain.strategy.service.draw;
 
 import com.songqi.lottery.common.Constants;
+import com.songqi.lottery.domain.activity.model.vo.StrategyDetailVO;
+import com.songqi.lottery.domain.activity.model.vo.StrategyVO;
 import com.songqi.lottery.domain.strategy.model.aggregates.StrategyRich;
 import com.songqi.lottery.domain.strategy.model.req.DrawReq;
 import com.songqi.lottery.domain.strategy.model.res.DrawResult;
+import com.songqi.lottery.domain.strategy.model.vo.AwardBriefVO;
 import com.songqi.lottery.domain.strategy.model.vo.AwardRateVO;
 import com.songqi.lottery.domain.strategy.model.vo.DrawAwardVO;
 import com.songqi.lottery.domain.strategy.service.algorithm.IDrawAlgorithm;
-import com.songqi.lottery.infrastructure.po.Award;
-import com.songqi.lottery.infrastructure.po.Strategy;
-import com.songqi.lottery.infrastructure.po.StrategyDetail;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
@@ -30,9 +30,9 @@ public abstract class BaseDraw extends DrawStrategySupport implements IDrawExec{
         //1. 获取抽奖策略配置数据
         Long strategyId = req.getStrategyId();
         StrategyRich strategyRich = super.queryStrategyRich(strategyId);
-        Strategy strategy = strategyRich.getStrategy();
+        StrategyVO strategy = strategyRich.getStrategy();
 
-        List<StrategyDetail> strategyDetailList = strategyRich.getStrategyDetailList();
+        List<StrategyDetailVO> strategyDetailList = strategyRich.getStrategyDetailList();
 
         //2. 校验和初始化数据
         Integer strategyMode = strategy.getStrategyMode();
@@ -63,7 +63,7 @@ public abstract class BaseDraw extends DrawStrategySupport implements IDrawExec{
      * @param strategyMode       抽奖策略模式
      * @param strategyDetailList 抽奖策略详情
      */
-    public void checkAndInitRateData(Long strategyId, Integer strategyMode, List<StrategyDetail> strategyDetailList){
+    public void checkAndInitRateData(Long strategyId, Integer strategyMode, List<StrategyDetailVO> strategyDetailList){
 
         //1. 检查策略模式是否为单向概率
         if(strategyMode == Constants.StrategyMode.SINGLE.getCode())return;
@@ -77,7 +77,7 @@ public abstract class BaseDraw extends DrawStrategySupport implements IDrawExec{
 
         //4. 转换策略详情为抽奖率信息列表
         List<AwardRateVO> awardRateVOList = new ArrayList<>(strategyDetailList.size());
-        for(StrategyDetail strategyDetail : strategyDetailList){
+        for(StrategyDetailVO strategyDetail : strategyDetailList){
             awardRateVOList.add(new AwardRateVO(strategyDetail.getAwardId(),strategyDetail.getAwardRate()));
         }
 
@@ -123,7 +123,7 @@ public abstract class BaseDraw extends DrawStrategySupport implements IDrawExec{
             return new DrawResult(uId, strategyId, Constants.DrawState.FAIL.getCode());
         }
 
-        Award award = super.queryAwardInfoByAwardId(awardId);
+        AwardBriefVO award = super.queryAwardInfoByAwardId(awardId);
         DrawAwardVO drawAwardVO = new DrawAwardVO(award.getAwardId(), award.getAwardType(), award.getAwardName(), award.getAwardContent());
         log.info("执行策略抽奖完成【已中奖】，用户：{} 策略ID：{} 奖品ID：{} 奖品名称：{}", uId, strategyId, awardId, award.getAwardName());
 

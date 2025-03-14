@@ -1,8 +1,7 @@
 package com.songqi.lottery.domain.strategy.repository;
 
 import com.songqi.lottery.domain.strategy.model.aggregates.StrategyRich;
-import com.songqi.lottery.infrastructure.po.Award;
-import com.songqi.lottery.infrastructure.po.Strategy;
+import com.songqi.lottery.domain.strategy.model.vo.AwardBriefVO;
 
 import java.util.List;
 
@@ -12,12 +11,12 @@ import java.util.List;
  * Description:策略数据处理
  */
 public interface IStrategyRepository {
-    /**
-     * 查询策略
-     * @param strategyId
-     * @return
-     */
-    Strategy queryStrategy(Long strategyId);
+//    /**
+//     * 查询策略
+//     * @param strategyId
+//     * @return
+//     */
+//    StrategyVO queryStrategy(Long strategyId);
     /**
      * 查询策略
      * @param strategyId
@@ -30,7 +29,7 @@ public interface IStrategyRepository {
      * @param awardId
      * @return
      */
-    Award queryAwardInfo(String awardId);
+    AwardBriefVO queryAwardInfo(String awardId);
 
     /**
      * 查询库存不足的奖品列表

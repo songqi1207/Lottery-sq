@@ -1,5 +1,6 @@
 package com.songqi.lottery.infrastructure.dao;
 
+import com.songqi.lottery.domain.activity.model.vo.AlterStateVO;
 import com.songqi.lottery.infrastructure.po.Activity;
 import org.apache.ibatis.annotations.Mapper;
 
@@ -21,4 +22,11 @@ public interface IActivityDao {
      * @return
      */
     Activity queryActivityById(Long id);
+    /**
+     * 变更活动状态
+     *
+     * @param alterStateVO  [activityId、beforeState、afterState]
+     * @return 更新数量
+     */
+    int alterState(AlterStateVO alterStateVO);
 }

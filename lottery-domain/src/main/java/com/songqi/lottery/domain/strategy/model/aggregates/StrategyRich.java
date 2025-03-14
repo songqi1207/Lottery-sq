@@ -1,8 +1,8 @@
 package com.songqi.lottery.domain.strategy.model.aggregates;
 
 
-import com.songqi.lottery.infrastructure.po.Strategy;
-import com.songqi.lottery.infrastructure.po.StrategyDetail;
+import com.songqi.lottery.domain.activity.model.vo.StrategyDetailVO;
+import com.songqi.lottery.domain.activity.model.vo.StrategyVO;
 
 import java.util.List;
 
@@ -15,14 +15,14 @@ public class StrategyRich {
     // 策略ID
     private Long strategyId;
     // 策略配置
-    private Strategy strategy;
+    private StrategyVO strategy;
     // 策略明细
-    private List<StrategyDetail> strategyDetailList;
+    private List<StrategyDetailVO> strategyDetailList;
 
     public StrategyRich() {
     }
 
-    public StrategyRich(Long strategyId, Strategy strategy, List<StrategyDetail> strategyDetailList) {
+    public StrategyRich(Long strategyId, StrategyVO strategy, List<StrategyDetailVO> strategyDetailList) {
         this.strategyId = strategyId;
         this.strategy = strategy;
         this.strategyDetailList = strategyDetailList;
@@ -36,19 +36,19 @@ public class StrategyRich {
         this.strategyId = strategyId;
     }
 
-    public Strategy getStrategy() {
+    public StrategyVO getStrategy() {
         return strategy;
     }
 
-    public void setStrategy(Strategy strategy) {
+    public void setStrategy(StrategyVO strategy) {
         this.strategy = strategy;
     }
 
-    public List<StrategyDetail> getStrategyDetailList() {
+    public List<StrategyDetailVO> getStrategyDetailList() {
         return strategyDetailList;
     }
 
-    public void setStrategyDetailList(List<StrategyDetail> strategyDetailList) {
+    public void setStrategyDetailList(List<StrategyDetailVO> strategyDetailList) {
         this.strategyDetailList = strategyDetailList;
     }
 }

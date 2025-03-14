@@ -1,4 +1,4 @@
-package com.songqi.lottery.domain.award.repository.impl;
+package com.songqi.lottery.infrastructure.reposity;
 
 import com.songqi.lottery.domain.award.repository.IAwardRepository;
 import org.springframework.stereotype.Component;

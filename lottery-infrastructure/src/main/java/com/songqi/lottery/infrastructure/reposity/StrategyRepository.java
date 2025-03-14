@@ -1,6 +1,9 @@
-package com.songqi.lottery.domain.strategy.repository.impl;
+package com.songqi.lottery.infrastructure.reposity;
 
+import com.songqi.lottery.domain.activity.model.vo.StrategyDetailVO;
+import com.songqi.lottery.domain.activity.model.vo.StrategyVO;
 import com.songqi.lottery.domain.strategy.model.aggregates.StrategyRich;
+import com.songqi.lottery.domain.strategy.model.vo.AwardBriefVO;
 import com.songqi.lottery.domain.strategy.repository.IStrategyRepository;
 import com.songqi.lottery.infrastructure.dao.IAwardDao;
 import com.songqi.lottery.infrastructure.dao.IStrategyDao;
@@ -8,9 +11,11 @@ import com.songqi.lottery.infrastructure.dao.IStrategyDetailDao;
 import com.songqi.lottery.infrastructure.po.Award;
 import com.songqi.lottery.infrastructure.po.Strategy;
 import com.songqi.lottery.infrastructure.po.StrategyDetail;
+import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -28,10 +33,11 @@ public class StrategyRepository implements IStrategyRepository {
     @Resource
     private IAwardDao awardDao;
 
-    @Override
-    public Strategy queryStrategy(Long strategyId) {
-        return strategyDao.queryStrategy(strategyId);
-    }
+//    @Override
+//    public StrategyVO queryStrategy(Long strategyId) {
+//
+//        return strategyDao.queryStrategy(strategyId);
+//    }
 
     /**
      * 根据策略ID查询策略信息
@@ -42,7 +48,15 @@ public class StrategyRepository implements IStrategyRepository {
     public StrategyRich queryStrategyRich(Long strategyId) {
         Strategy strategy = strategyDao.queryStrategy(strategyId);
         List<StrategyDetail> strategyDetails = strategyDetailDao.queryStrategyDetailList(strategyId);
-        return new StrategyRich(strategyId,strategy, strategyDetails);
+        StrategyVO strategyVO = new StrategyVO();
+        BeanUtils.copyProperties(strategy,strategyVO);
+        List<StrategyDetailVO> strategyDetailList = new ArrayList<>();
+        for(StrategyDetail strategyDetail : strategyDetails){
+            StrategyDetailVO strategyDetailVO = new StrategyDetailVO();
+            BeanUtils.copyProperties(strategyDetail,strategyDetailVO);
+            strategyDetailList.add(strategyDetailVO);
+        }
+        return new StrategyRich(strategyId,strategyVO, strategyDetailList);
     }
 
     /**
@@ -51,9 +65,11 @@ public class StrategyRepository implements IStrategyRepository {
      * @return
      */
     @Override
-    public Award queryAwardInfo(String awardId) {
+    public AwardBriefVO queryAwardInfo(String awardId) {
         Award award = awardDao.queryAwardInfo(awardId);
-        return awardDao.queryAwardInfo(awardId);
+        AwardBriefVO awardBriefVO = new AwardBriefVO();
+        BeanUtils.copyProperties(award,awardBriefVO);
+        return awardBriefVO;
     }
 
     /**

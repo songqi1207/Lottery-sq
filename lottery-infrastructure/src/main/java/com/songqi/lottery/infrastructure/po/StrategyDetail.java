@@ -1,16 +1,21 @@
 package com.songqi.lottery.infrastructure.po;
 
+import lombok.AllArgsConstructor;
 import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
-import java.util.Date;
 
 /**
  * Date:2025/3/13
  * Author：songqi
  * Description:策略明细
  */
+@Data
 @Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class StrategyDetail {
 
     /**
@@ -51,12 +56,12 @@ public class StrategyDetail {
     /**
      * 创建时间
      */
-    private Date createTime;
+    private String createTime;
 
     /**
      * 修改时间
      */
-    private Date updateTime;
+    private String updateTime;
 
     public String getId() {
         return id;
@@ -114,19 +119,19 @@ public class StrategyDetail {
         this.awardRate = awardRate;
     }
 
-    public Date getCreateTime() {
+    public String getCreateTime() {
         return createTime;
     }
 
-    public void setCreateTime(Date createTime) {
+    public void setCreateTime(String createTime) {
         this.createTime = createTime;
     }
 
-    public Date getUpdateTime() {
+    public String getUpdateTime() {
         return updateTime;
     }
 
-    public void setUpdateTime(Date updateTime) {
+    public void setUpdateTime(String updateTime) {
         this.updateTime = updateTime;
     }
 }

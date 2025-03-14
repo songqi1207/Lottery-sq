@@ -10,7 +10,23 @@
         <result column="award_content" property="awardContent"/>
         <result column="create_time" property="createTime"/>
         <result column="update_time" property="updateTime"/>
+        <result column="award_count" property="awardCount"/>
     </resultMap>
+    <insert id="insertList" parameterType="java.util.List">
+        INSERT INTO award(award_id, award_type, award_name, award_content, create_time, update_time,award_count)
+        VALUES
+        <foreach collection="list" item="item" index="index" separator=",">
+            (
+            #{item.awardId},
+            #{item.awardType},
+            #{item.awardName},
+            #{item.awardContent},
+            NOW(),
+            NOW(),
+            #{item.awardCount}
+            )
+        </foreach>
+    </insert>
 
     <select id="queryAwardInfo" parameterType="java.lang.String" resultMap="awardMap">
         SELECT
