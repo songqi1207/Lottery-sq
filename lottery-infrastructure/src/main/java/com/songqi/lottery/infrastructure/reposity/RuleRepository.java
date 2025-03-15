@@ -35,7 +35,11 @@ public class RuleRepository implements IRuleRepository {
     private IRuleTreeNodeLineDao ruleTreeNodeLineDao;
 
 
-
+    /**
+     * 根据树ID查询并组装一棵规则树的相关信息，包括树的根节点、所有子节点以及节点之间的连接线信息
+     * @param treeId    决策树ID
+     * @return
+     */
     @Override
     public TreeRuleRich queryTreeRuleRich(Long treeId) {
 
