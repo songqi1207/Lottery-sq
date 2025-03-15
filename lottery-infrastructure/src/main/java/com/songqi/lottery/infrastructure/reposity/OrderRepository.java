@@ -1,6 +1,6 @@
 package com.songqi.lottery.infrastructure.reposity;
 
-import com.songqi.lottery.domain.award.repository.IAwardRepository;
+import com.songqi.lottery.domain.award.repository.IOrderRepository;
 import org.springframework.stereotype.Component;
 
 /**
@@ -9,5 +9,5 @@ import org.springframework.stereotype.Component;
  * Description:奖品表仓储服务
  */
 @Component
-public class AwardRepository implements IAwardRepository {
+public class OrderRepository implements IOrderRepository {
 }

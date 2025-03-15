@@ -5,6 +5,7 @@ import com.songqi.lottery.common.Constants;
 import com.songqi.lottery.common.Result;
 import com.songqi.lottery.domain.activity.model.req.PartakeReq;
 import com.songqi.lottery.domain.activity.model.vo.ActivityBillVO;
+import com.songqi.lottery.domain.activity.model.vo.DrawOrderVO;
 import com.songqi.lottery.domain.activity.repository.IUserTakeActivityRepository;
 import com.songqi.lottery.domain.activity.service.partake.BaseActivityPartake;
 import com.songqi.lottery.domain.support.ids.IIdGenerator;
@@ -104,4 +105,28 @@ public class ActivityPartakeImpl extends BaseActivityPartake {
         }
     }
 
+
+    @Override
+    public Result recordDrawOrder(DrawOrderVO drawOrder) {
+        try {
+            dbRouter.doRouter(drawOrder.getuId());
+            return transactionTemplate.execute(status -> {
+                try {
+                    int lockCount = userTakeActivityRepository.lockTackActivity(drawOrder.getuId(), drawOrder.getActivityId(), drawOrder.getTakeId());
+                    if(lockCount == 0){
+                        status.setRollbackOnly();
+                        log.error("抽奖活动，领取记录锁定失败 uId：{} activityId：{} takeId：{}", drawOrder.getuId(), drawOrder.getActivityId(), drawOrder.getTakeId());
+                        return Result.buildResult(Constants.ResponseCode.NO_UPDATE);
+                    }
+                } catch (DuplicateKeyException e) {
+                    status.setRollbackOnly();
+                    log.error("抽奖活动，唯一索引冲突 uId：{} activityId：{} takeId：{}", drawOrder.getuId(), drawOrder.getActivityId(), drawOrder.getTakeId(), e);
+                    return Result.buildResult(Constants.ResponseCode.INDEX_DUP);
+                }
+                return Result.buildSuccessResult();
+            });
+        } finally {
+            dbRouter.clear();
+        }
+    }
 }

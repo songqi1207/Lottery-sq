@@ -51,7 +51,7 @@ public abstract class BaseDraw extends DrawStrategySupport implements IDrawExec{
 //        String awardName = award.getAwardName();
 //        log.info("抽奖成功，中奖用户：{} 奖品ID：{} 奖品名称：{}", uId, awardId, awardName);
         //5. 返回结果
-        return buildDrawResult(uId, strategyId, awardId);
+        return buildDrawResult(uId, strategyId, awardId, strategy);
 
     }
 
@@ -117,14 +117,17 @@ public abstract class BaseDraw extends DrawStrategySupport implements IDrawExec{
      * @param awardId    奖品ID，null 情况：并发抽奖情况下，库存临界值1 -> 0，会有用户中奖结果为 null
      * @return 中奖结果
      */
-    private DrawResult buildDrawResult(String uId, Long strategyId, String awardId) {
+    private DrawResult buildDrawResult(String uId, Long strategyId, String awardId,StrategyVO strategy) {
         if (awardId == null) {
             log.info("执行策略抽奖完成【未中奖】，用户：{} 策略ID：{}", uId, strategyId);
             return new DrawResult(uId, strategyId, Constants.DrawState.FAIL.getCode());
         }
 
         AwardBriefVO award = super.queryAwardInfoByAwardId(awardId);
-        DrawAwardVO drawAwardVO = new DrawAwardVO(award.getAwardId(), award.getAwardType(), award.getAwardName(), award.getAwardContent());
+        DrawAwardVO drawAwardVO = new DrawAwardVO(uId, award.getAwardId(), award.getAwardType(), award.getAwardName(), award.getAwardContent());
+        drawAwardVO.setStrategyMode(strategy.getStrategyMode());
+        drawAwardVO.getGrantType();
+        drawAwardVO.getGrantDate();
         log.info("执行策略抽奖完成【已中奖】，用户：{} 策略ID：{} 奖品ID：{} 奖品名称：{}", uId, strategyId, awardId, award.getAwardName());
 
         return new DrawResult(uId, strategyId, Constants.DrawState.SUCCESS.getCode(), drawAwardVO);

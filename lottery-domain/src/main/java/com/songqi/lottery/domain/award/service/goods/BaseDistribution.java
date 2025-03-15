@@ -1,6 +1,6 @@
 package com.songqi.lottery.domain.award.service.goods;
 
-import com.songqi.lottery.domain.award.repository.IAwardRepository;
+import com.songqi.lottery.domain.award.repository.IOrderRepository;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.Resource;
@@ -13,7 +13,7 @@ import javax.annotation.Resource;
 @Slf4j
 public abstract class BaseDistribution {
     @Resource
-    private IAwardRepository awardRepository;
+    private IOrderRepository awardRepository;
 
     /**
      * 更新奖品发放状态

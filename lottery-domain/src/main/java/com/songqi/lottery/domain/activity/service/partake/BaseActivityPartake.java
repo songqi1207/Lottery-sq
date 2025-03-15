@@ -22,11 +22,7 @@ public abstract class BaseActivityPartake extends ActivityPartakeSupport impleme
 
     @Override
     public PartakeResult doPartake(PartakeReq req) {
-        // 1. 查询是否存在未执行抽奖领取活动单【user_take_activity 存在 state = 0，领取了但抽奖过程失败的，可以直接返回领取结果继续抽奖】
-//        UserTakeActivityVO userTakeActivityVO = this.queryNoConsumedTakeActivityOrder(req.getActivityId(), req.getuId());
-//        if (null != userTakeActivityVO) {
-//            return buildPartakeResult(userTakeActivityVO.getStrategyId(), userTakeActivityVO.getTakeId());
-//        }
+
 
         //1. 查询活动账单
         Long strategyId = super.queryActivityBill(req).getStrategyId();
@@ -54,6 +50,7 @@ public abstract class BaseActivityPartake extends ActivityPartakeSupport impleme
         //5. 封装结果【返回的策略ID，用于继续完成抽奖步骤】
         PartakeResult partakeResult = new PartakeResult(Constants.ResponseCode.SUCCESS.getCode(), Constants.ResponseCode.SUCCESS.getInfo());
         partakeResult.setStrategyId(activityBillVO.getStrategyId());
+        partakeResult.setTakeId(takeId);
         return partakeResult;
     }
 

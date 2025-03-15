@@ -5,5 +5,5 @@ package com.songqi.lottery.domain.award.repository;
  * Author：songqi
  * Description: 奖品表仓储服务接口
  */
-public interface IAwardRepository {
+public interface IOrderRepository {
 }
