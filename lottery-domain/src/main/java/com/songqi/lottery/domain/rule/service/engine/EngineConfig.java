@@ -1,8 +1,8 @@
 package com.songqi.lottery.domain.rule.service.engine;
 
 import com.songqi.lottery.domain.rule.service.logic.ILogicFilter;
-import com.songqi.lottery.domain.rule.service.logic.impl.UserAgeFilterI;
-import com.songqi.lottery.domain.rule.service.logic.impl.UserGenderFilterI;
+import com.songqi.lottery.domain.rule.service.logic.impl.UserAgeFilter;
+import com.songqi.lottery.domain.rule.service.logic.impl.UserGenderFilter;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.Resource;
@@ -19,9 +19,9 @@ public class EngineConfig {
     protected static Map<String, ILogicFilter> logicFilterMap = new ConcurrentHashMap<>();
 
     @Resource
-    private UserAgeFilterI userAgeFilter;
+    private UserAgeFilter userAgeFilter;
     @Resource
-    private UserGenderFilterI userGenderFilter;
+    private UserGenderFilter userGenderFilter;
 
     @PostConstruct
     public void init() {
