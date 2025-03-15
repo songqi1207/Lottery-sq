@@ -8,6 +8,7 @@ mini-db-router:
       dbCount: 2
       tbCount: 4
       default: db00
+      routerKey: uId
       list: db01,db02
       db00:
         driver-class-name: com.mysql.jdbc.Driver
@@ -49,3 +50,4 @@ logging:
     root: INFO
     org.springframework: WARN
     org.apache.dubbo: WARN
+    com.songqi.lottery.infrastructure.dao: DEBUG

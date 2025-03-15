@@ -18,10 +18,10 @@ public interface IActivityDao {
     void insert(Activity activity);
     /**
      * 根据活动ID查询活动信息
-     * @param id
+     * @param activityId
      * @return
      */
-    Activity queryActivityById(Long id);
+    Activity queryActivityById(Long activityId);
     /**
      * 变更活动状态
      *
@@ -29,4 +29,11 @@ public interface IActivityDao {
      * @return 更新数量
      */
     int alterState(AlterStateVO alterStateVO);
+
+    /**
+     * 扣减活动库存
+     * @param activityId 活动ID
+     * @return 更新数量
+     */
+    int subtractionActivityStock(Long activityId);
 }

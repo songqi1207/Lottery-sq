@@ -46,6 +46,7 @@ public class SpringRunnerTest {
     @Resource
     private DistributionGoodsFactory distributionGoodsFactory;
 
+
     @Test
     public void test_queryAwardById() {
         awardDao.queryAwardInfo("1");

@@ -4,12 +4,17 @@ import com.alibaba.fastjson.JSON;
 import com.songqi.lottery.common.Constants;
 import com.songqi.lottery.domain.activity.model.aggregates.ActivityConfigRich;
 import com.songqi.lottery.domain.activity.model.req.ActivityConfigReq;
+import com.songqi.lottery.domain.activity.model.req.PartakeReq;
+import com.songqi.lottery.domain.activity.model.res.PartakeResult;
 import com.songqi.lottery.domain.activity.model.vo.ActivityVO;
 import com.songqi.lottery.domain.activity.model.vo.AwardVO;
 import com.songqi.lottery.domain.activity.model.vo.StrategyDetailVO;
 import com.songqi.lottery.domain.activity.model.vo.StrategyVO;
 import com.songqi.lottery.domain.activity.service.deploy.IActivityDeploy;
+import com.songqi.lottery.domain.activity.service.partake.IActivityPartake;
 import com.songqi.lottery.domain.activity.service.stataflow.IStateHandler;
+import com.songqi.lottery.domain.support.ids.IIdGenerator;
+import com.songqi.lottery.infrastructure.dao.IUserTakeActivityDao;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -23,6 +28,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Date:2025/3/14
@@ -43,11 +49,20 @@ public class ActivityTest {
 
     private ActivityConfigRich activityConfigRich;
 
-    /**
-     * TODO：后面编写ID生成策略
-     */
-    private Long activityId = 181321L;
+    @Resource
+    private IActivityPartake activityPartake;
 
+    @Resource
+    private IUserTakeActivityDao userTakeActivityDao;
+
+    @Resource
+    private Map<Constants.Ids, IIdGenerator> idGeneratorMap;
+    private Long activityId ;
+
+    @Before
+    public void initId() {
+        activityId = idGeneratorMap.get(Constants.Ids.SnowFlake).nextId();
+    }
     @Before
     public void init() {
 
@@ -60,7 +75,7 @@ public class ActivityTest {
         activity.setStockCount(100);
         activity.setTakeCount(10);
         activity.setState(Constants.ActivityState.EDIT.getCode());
-        activity.setCreator("xiaofuge");
+        activity.setCreator("songqi");
 
         StrategyVO strategy = new StrategyVO();
         strategy.setStrategyId(10002L);
@@ -72,7 +87,7 @@ public class ActivityTest {
 
         StrategyDetailVO strategyDetail_01 = new StrategyDetailVO();
         strategyDetail_01.setStrategyId(strategy.getStrategyId());
-        strategyDetail_01.setAwardId("101");
+        strategyDetail_01.setAwardId("11");
         strategyDetail_01.setAwardName("一等奖");
         strategyDetail_01.setAwardCount(10);
         strategyDetail_01.setAwardSurplusCount(10);
@@ -80,7 +95,7 @@ public class ActivityTest {
 
         StrategyDetailVO strategyDetail_02 = new StrategyDetailVO();
         strategyDetail_02.setStrategyId(strategy.getStrategyId());
-        strategyDetail_02.setAwardId("102");
+        strategyDetail_02.setAwardId("12");
         strategyDetail_02.setAwardName("二等奖");
         strategyDetail_02.setAwardCount(20);
         strategyDetail_02.setAwardSurplusCount(20);
@@ -88,7 +103,7 @@ public class ActivityTest {
 
         StrategyDetailVO strategyDetail_03 = new StrategyDetailVO();
         strategyDetail_03.setStrategyId(strategy.getStrategyId());
-        strategyDetail_03.setAwardId("103");
+        strategyDetail_03.setAwardId("13");
         strategyDetail_03.setAwardName("三等奖");
         strategyDetail_03.setAwardCount(50);
         strategyDetail_03.setAwardSurplusCount(50);
@@ -96,7 +111,7 @@ public class ActivityTest {
 
         StrategyDetailVO strategyDetail_04 = new StrategyDetailVO();
         strategyDetail_04.setStrategyId(strategy.getStrategyId());
-        strategyDetail_04.setAwardId("104");
+        strategyDetail_04.setAwardId("14");
         strategyDetail_04.setAwardName("四等奖");
         strategyDetail_04.setAwardCount(100);
         strategyDetail_04.setAwardSurplusCount(100);
@@ -104,7 +119,7 @@ public class ActivityTest {
 
         StrategyDetailVO strategyDetail_05 = new StrategyDetailVO();
         strategyDetail_05.setStrategyId(strategy.getStrategyId());
-        strategyDetail_05.setAwardId("104");
+        strategyDetail_05.setAwardId("14");
         strategyDetail_05.setAwardName("五等奖");
         strategyDetail_05.setAwardCount(500);
         strategyDetail_05.setAwardSurplusCount(500);
@@ -120,22 +135,22 @@ public class ActivityTest {
         strategy.setStrategyDetailList(strategyDetailList);
 
         AwardVO award_01 = new AwardVO();
-        award_01.setAwardId("1001");
+        award_01.setAwardId("11");
         award_01.setAwardType(Constants.AwardType.DESC.getCode());
         award_01.setAwardName("电脑");
         award_01.setAwardContent("请联系活动组织者 fustack");
 
         AwardVO award_02 = new AwardVO();
-        award_02.setAwardId("1002");
+        award_02.setAwardId("12");
         award_02.setAwardType(Constants.AwardType.DESC.getCode());
         award_02.setAwardName("手机");
-        award_02.setAwardContent("请联系活动组织者 fustack");
+        award_02.setAwardContent("请联系活动组织者 sq");
 
         AwardVO award_03 = new AwardVO();
-        award_03.setAwardId("1003");
+        award_03.setAwardId("13");
         award_03.setAwardType(Constants.AwardType.DESC.getCode());
         award_03.setAwardName("平板");
-        award_03.setAwardContent("请联系活动组织者 fustack");
+        award_03.setAwardContent("请联系活动组织者 sq");
 
         AwardVO award_04 = new AwardVO();
         award_04.setAwardId("1004");
@@ -170,6 +185,13 @@ public class ActivityTest {
         logger.info("审核通过，测试：{}", JSON.toJSONString(stateHandler.checkPass(100001L, Constants.ActivityState.ARRAIGNMENT)));
         logger.info("运行活动，测试：{}", JSON.toJSONString(stateHandler.doing(100001L, Constants.ActivityState.PASS)));
         logger.info("二次提审，测试：{}", JSON.toJSONString(stateHandler.checkPass(100001L, Constants.ActivityState.EDIT)));
+    }
+    @Test
+    public void test_activityPartake() {
+        PartakeReq req = new PartakeReq("Uhdgkw766120d", 100001L);
+        PartakeResult res = activityPartake.doPartake(req);
+        logger.info("请求参数：{}", JSON.toJSONString(req));
+        logger.info("测试结果：{}", JSON.toJSONString(res));
     }
 }
 

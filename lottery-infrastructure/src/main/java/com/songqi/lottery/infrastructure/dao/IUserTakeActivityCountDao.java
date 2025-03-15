@@ -23,7 +23,7 @@ public interface IUserTakeActivityCountDao {
      * 插入领取次数信息
      * @param userTakeActivityCount
      */
-    @DBRouter
+//    @DBRouter
     void insert(UserTakeActivityCount userTakeActivityCount);
 
     /**
@@ -31,6 +31,6 @@ public interface IUserTakeActivityCountDao {
      * @param userTakeActivityCount
      * @return
      */
-    @DBRouter
+//    @DBRouter(key = "uId")
     int updateLeftCount(UserTakeActivityCount userTakeActivityCount);
 }

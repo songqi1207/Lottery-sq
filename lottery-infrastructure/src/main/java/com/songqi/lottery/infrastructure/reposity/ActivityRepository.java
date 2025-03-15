@@ -1,19 +1,14 @@
 package com.songqi.lottery.infrastructure.reposity;
 
 import com.songqi.lottery.common.Constants;
+import com.songqi.lottery.domain.activity.model.req.PartakeReq;
 import com.songqi.lottery.domain.activity.model.vo.*;
 import com.songqi.lottery.domain.activity.repository.IActivityRepository;
-import com.songqi.lottery.infrastructure.dao.IActivityDao;
-import com.songqi.lottery.infrastructure.dao.IAwardDao;
-import com.songqi.lottery.infrastructure.dao.IStrategyDao;
-import com.songqi.lottery.infrastructure.dao.IStrategyDetailDao;
-import com.songqi.lottery.infrastructure.po.Activity;
-import com.songqi.lottery.infrastructure.po.Award;
-import com.songqi.lottery.infrastructure.po.Strategy;
-import com.songqi.lottery.infrastructure.po.StrategyDetail;
+import com.songqi.lottery.infrastructure.dao.*;
+import com.songqi.lottery.infrastructure.po.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Repository;
 
 import javax.annotation.Resource;
 import java.util.List;
@@ -25,7 +20,7 @@ import java.util.stream.Collectors;
  * Description: 活动仓储服务
  */
 @Slf4j
-@Component
+@Repository
 public class ActivityRepository implements IActivityRepository {
 
 
@@ -40,6 +35,9 @@ public class ActivityRepository implements IActivityRepository {
 
     @Resource
     private IStrategyDetailDao strategyDetailDao;
+
+    @Resource
+    private IUserTakeActivityCountDao userTakeActivityCountDao;
 
     @Override
     public void addActivity(ActivityVO activity) {
@@ -84,6 +82,39 @@ public class ActivityRepository implements IActivityRepository {
         AlterStateVO alterStateVO = new AlterStateVO(activityId,((Constants.ActivityState) beforeState).getCode(),((Constants.ActivityState) afterState).getCode());
         int cnt = activityDao.alterState(alterStateVO);
         return cnt == 1;
+    }
+
+    @Override
+    public ActivityBillVO queryActivityBill(PartakeReq req) {
+
+        // 查询活动信息
+        Activity activity = activityDao.queryActivityById(req.getActivityId());
+
+        // 查询领取次数
+        UserTakeActivityCount userTakeActivityCountReq = new UserTakeActivityCount();
+        userTakeActivityCountReq.setuId(req.getuId());
+        userTakeActivityCountReq.setActivityId(req.getActivityId());
+        UserTakeActivityCount userTakeActivityCount = userTakeActivityCountDao.queryUserTakeActivityCount(userTakeActivityCountReq);
+
+        // 封装结果信息
+        ActivityBillVO activityBillVO = new ActivityBillVO();
+        activityBillVO.setuId(req.getuId());
+        activityBillVO.setActivityId(req.getActivityId());
+        activityBillVO.setActivityName(activity.getActivityName());
+        activityBillVO.setBeginDateTime(activity.getBeginDateTime());
+        activityBillVO.setEndDateTime(activity.getEndDateTime());
+        activityBillVO.setTakeCount(activity.getTakeCount());
+        activityBillVO.setStockSurplusCount(activity.getStockSurplusCount());
+        activityBillVO.setStrategyId(activity.getStrategyId());
+        activityBillVO.setState(activity.getState());
+        activityBillVO.setUserTakeLeftCount(null == userTakeActivityCount ? null : userTakeActivityCount.getLeftCount());
+
+        return activityBillVO;
+    }
+
+    @Override
+    public int subtractionActivityStock(Long activityId) {
+        return activityDao.subtractionActivityStock(activityId);
     }
 
 }

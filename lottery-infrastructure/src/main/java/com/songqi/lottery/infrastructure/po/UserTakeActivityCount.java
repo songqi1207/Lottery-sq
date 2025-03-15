@@ -1,10 +1,5 @@
 package com.songqi.lottery.infrastructure.po;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-
 import java.util.Date;
 
 /**
@@ -12,11 +7,9 @@ import java.util.Date;
  * Author：songqi
  * Description: 用户领取活动记录表
  */
-@Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
+
 public class UserTakeActivityCount {
+
     /**
      * 自增ID
      */
@@ -101,5 +94,4 @@ public class UserTakeActivityCount {
     public void setUpdateTime(Date updateTime) {
         this.updateTime = updateTime;
     }
-
 }
