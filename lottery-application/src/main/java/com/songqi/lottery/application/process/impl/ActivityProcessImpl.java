@@ -3,11 +3,15 @@ package com.songqi.lottery.application.process.impl;
 import com.songqi.lottery.application.process.IActivityProcess;
 import com.songqi.lottery.application.process.req.DrawProcessReq;
 import com.songqi.lottery.application.process.res.DrawProcessResult;
+import com.songqi.lottery.application.process.res.RuleQuantificationCrowdResult;
 import com.songqi.lottery.common.Constants;
 import com.songqi.lottery.domain.activity.model.req.PartakeReq;
 import com.songqi.lottery.domain.activity.model.res.PartakeResult;
 import com.songqi.lottery.domain.activity.model.vo.DrawOrderVO;
 import com.songqi.lottery.domain.activity.service.partake.IActivityPartake;
+import com.songqi.lottery.domain.rule.model.req.DecisionMatterReq;
+import com.songqi.lottery.domain.rule.model.res.EngineResult;
+import com.songqi.lottery.domain.rule.service.engine.EngineFilter;
 import com.songqi.lottery.domain.strategy.model.req.DrawReq;
 import com.songqi.lottery.domain.strategy.model.res.DrawResult;
 import com.songqi.lottery.domain.strategy.model.vo.DrawAwardVO;
@@ -36,6 +40,9 @@ public class ActivityProcessImpl implements IActivityProcess {
     @Resource
     private Map<Constants.Ids, IIdGenerator> idGeneratorMap;
 
+    @Resource(name = "ruleEngineHandle")
+    private EngineFilter engineFilter;
+
     @Override
     public DrawProcessResult doDrawProcess(DrawProcessReq req) {
         // 1. 领取活动
@@ -60,6 +67,21 @@ public class ActivityProcessImpl implements IActivityProcess {
 
         // 5. 返回结果
         return new DrawProcessResult(Constants.ResponseCode.SUCCESS.getCode(), Constants.ResponseCode.SUCCESS.getInfo(), drawAwardVO);
+    }
+
+    @Override
+    public RuleQuantificationCrowdResult doRuleQuantificationCrowd(DecisionMatterReq req) {
+        //1. 量化决策
+        EngineResult engineResult = engineFilter.process(req);
+        if(!engineResult.isSuccess()){
+            return new RuleQuantificationCrowdResult(Constants.ResponseCode.RULE_ERR.getCode(), Constants.ResponseCode.RULE_ERR.getInfo());
+        }
+
+        //2. 封装结果
+        RuleQuantificationCrowdResult result = new RuleQuantificationCrowdResult(Constants.ResponseCode.SUCCESS.getCode(), Constants.ResponseCode.SUCCESS.getInfo());
+        result.setActivityId(Long.valueOf(engineResult.getNodeValue()));
+
+        return result;
     }
 
     private DrawOrderVO buildDrawOrderVO(DrawProcessReq req, Long strategyId, Long takeId, DrawAwardVO drawAwardVO) {
