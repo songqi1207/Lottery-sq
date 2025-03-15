@@ -5,6 +5,7 @@ import com.songqi.lottery.common.Result;
 import com.songqi.lottery.domain.activity.model.req.PartakeReq;
 import com.songqi.lottery.domain.activity.model.res.PartakeResult;
 import com.songqi.lottery.domain.activity.model.vo.ActivityBillVO;
+import com.songqi.lottery.domain.activity.model.vo.UserTakeActivityVO;
 import com.songqi.lottery.domain.support.ids.IIdGenerator;
 
 import javax.annotation.Resource;
@@ -83,5 +84,14 @@ public abstract class BaseActivityPartake extends ActivityPartakeSupport impleme
      * @return 领取结果
      */
     protected abstract Result grabActivity(PartakeReq partake, ActivityBillVO bill, Long takeId);
+
+    /**
+     * 查询是否存在未执行抽奖领取活动单【user_take_activity 存在 state = 0，领取了但抽奖过程失败的，可以直接返回领取结果继续抽奖】
+     *
+     * @param activityId 活动ID
+     * @param uId        用户ID
+     * @return 领取单
+     */
+    protected abstract UserTakeActivityVO queryNoConsumedTakeActivityOrder(Long activityId, String uId);
 
 }

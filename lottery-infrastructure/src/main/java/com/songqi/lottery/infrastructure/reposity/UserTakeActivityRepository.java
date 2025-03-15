@@ -2,6 +2,7 @@ package com.songqi.lottery.infrastructure.reposity;
 
 import com.songqi.lottery.common.Constants;
 import com.songqi.lottery.domain.activity.model.vo.DrawOrderVO;
+import com.songqi.lottery.domain.activity.model.vo.UserTakeActivityVO;
 import com.songqi.lottery.domain.activity.repository.IUserTakeActivityRepository;
 import com.songqi.lottery.infrastructure.dao.IUserStrategyExportDao;
 import com.songqi.lottery.infrastructure.dao.IUserTakeActivityCountDao;
@@ -9,7 +10,7 @@ import com.songqi.lottery.infrastructure.dao.IUserTakeActivityDao;
 import com.songqi.lottery.infrastructure.po.UserStrategyExport;
 import com.songqi.lottery.infrastructure.po.UserTakeActivity;
 import com.songqi.lottery.infrastructure.po.UserTakeActivityCount;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Repository;
 
 import javax.annotation.Resource;
 import java.util.Date;
@@ -19,7 +20,7 @@ import java.util.Date;
  * Author：songqi
  * Description: 用户参与活动仓储
  */
-@Component
+@Repository
 public class UserTakeActivityRepository implements IUserTakeActivityRepository {
 
     @Resource
@@ -70,6 +71,7 @@ public class UserTakeActivityRepository implements IUserTakeActivityRepository {
         }
 
         // 3. 生成唯一标识符
+        userTakeActivity.setStrategyId(strategyId);
         userTakeActivity.setState(Constants.TaskState.NO_USED.getCode());
         String uuid = uId + '_' + activityId + '_' + userTakeActivity.getTakeCount();
         userTakeActivity.setUuid(uuid);
@@ -105,5 +107,26 @@ public class UserTakeActivityRepository implements IUserTakeActivityRepository {
         userStrategyExport.setUuid(String.valueOf(drawOrder.getOrderId()));
 
         userStrategyExportDao.insert(userStrategyExport);
+    }
+
+    @Override
+    public UserTakeActivityVO queryNoConsumedTakeActivityOrder(Long activityId, String uId) {
+        UserTakeActivity userTakeActivity = new UserTakeActivity();
+        userTakeActivity.setuId(uId);
+        userTakeActivity.setActivityId(activityId);
+        UserTakeActivity noConsumedTakeActivityOrder = userTakeActivityDao.queryNoConsumedTakeActivityOrder(userTakeActivity);
+
+        // 未查询到符合的领取单，直接返回 NULL
+        if (null == noConsumedTakeActivityOrder) {
+            return null;
+        }
+
+        UserTakeActivityVO userTakeActivityVO = new UserTakeActivityVO();
+        userTakeActivityVO.setActivityId(noConsumedTakeActivityOrder.getActivityId());
+        userTakeActivityVO.setTakeId(noConsumedTakeActivityOrder.getTakeId());
+        userTakeActivityVO.setStrategyId(noConsumedTakeActivityOrder.getStrategyId());
+        userTakeActivityVO.setState(noConsumedTakeActivityOrder.getState());
+
+        return userTakeActivityVO;
     }
 }

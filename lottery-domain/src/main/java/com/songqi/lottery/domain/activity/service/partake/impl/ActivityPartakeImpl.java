@@ -6,6 +6,7 @@ import com.songqi.lottery.common.Result;
 import com.songqi.lottery.domain.activity.model.req.PartakeReq;
 import com.songqi.lottery.domain.activity.model.vo.ActivityBillVO;
 import com.songqi.lottery.domain.activity.model.vo.DrawOrderVO;
+import com.songqi.lottery.domain.activity.model.vo.UserTakeActivityVO;
 import com.songqi.lottery.domain.activity.repository.IUserTakeActivityRepository;
 import com.songqi.lottery.domain.activity.service.partake.BaseActivityPartake;
 import com.songqi.lottery.domain.support.ids.IIdGenerator;
@@ -38,6 +39,10 @@ public class ActivityPartakeImpl extends BaseActivityPartake {
     @Resource
     private IDBRouterStrategy dbRouter;
 
+    @Override
+    protected UserTakeActivityVO queryNoConsumedTakeActivityOrder(Long activityId, String uId) {
+        return userTakeActivityRepository.queryNoConsumedTakeActivityOrder(activityId, uId);
+    }
     @Override
     protected Result checkActivityBill(PartakeReq partake, ActivityBillVO bill) {
         // 校验：活动状态

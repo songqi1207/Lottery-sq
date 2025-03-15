@@ -1,6 +1,7 @@
 package com.songqi.lottery.domain.activity.repository;
 
 import com.songqi.lottery.domain.activity.model.vo.DrawOrderVO;
+import com.songqi.lottery.domain.activity.model.vo.UserTakeActivityVO;
 
 import java.util.Date;
 
@@ -52,5 +53,14 @@ public interface IUserTakeActivityRepository {
      * @param drawOrder 中奖单
      */
     void saveUserStrategyExport(DrawOrderVO drawOrder);
+
+    /**
+     * 查询是否存在未执行抽奖领取活动单【user_take_activity 存在 state = 0，领取了但抽奖过程失败的，可以直接返回领取结果继续抽奖】
+     *
+     * @param activityId    活动ID
+     * @param uId           用户ID
+     * @return              领取单
+     */
+    UserTakeActivityVO queryNoConsumedTakeActivityOrder(Long activityId, String uId);
 
 }

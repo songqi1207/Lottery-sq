@@ -12,7 +12,7 @@ import com.songqi.lottery.infrastructure.po.Award;
 import com.songqi.lottery.infrastructure.po.Strategy;
 import com.songqi.lottery.infrastructure.po.StrategyDetail;
 import org.springframework.beans.BeanUtils;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Repository;
 
 import javax.annotation.Resource;
 import java.util.ArrayList;
@@ -23,7 +23,7 @@ import java.util.List;
  * Author：songqi
  * Description:策略仓库的实现
  */
-@Component
+@Repository
 public class StrategyRepository implements IStrategyRepository {
 
     @Resource
