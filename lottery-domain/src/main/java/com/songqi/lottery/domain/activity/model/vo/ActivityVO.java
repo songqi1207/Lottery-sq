@@ -8,6 +8,12 @@ import java.util.Date;
  * Description: 活动信息配置
  */
 public class ActivityVO {
+
+    /**
+     * 自增ID
+     */
+    private Long id;
+
     /**
      * 活动ID
      */
@@ -57,6 +63,14 @@ public class ActivityVO {
      * 创建人
      */
     private String creator;
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
 
     public Long getActivityId() {
         return activityId;
