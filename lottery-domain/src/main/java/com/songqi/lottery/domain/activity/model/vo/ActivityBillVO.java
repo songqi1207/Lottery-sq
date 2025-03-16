@@ -27,6 +27,8 @@ public class ActivityBillVO {
     private Date beginDateTime;
     /** 结束时间 */
     private Date endDateTime;
+    /** 库存 */
+    private Integer stockCount;
     /** 库存剩余 */
     private Integer stockSurplusCount;
     /**
@@ -77,7 +79,13 @@ public class ActivityBillVO {
     public Date getEndDateTime() {
         return endDateTime;
     }
+    public Integer getStockCount() {
+        return stockCount;
+    }
 
+    public void setStockCount(Integer stockCount) {
+        this.stockCount = stockCount;
+    }
     public void setEndDateTime(Date endDateTime) {
         this.endDateTime = endDateTime;
     }

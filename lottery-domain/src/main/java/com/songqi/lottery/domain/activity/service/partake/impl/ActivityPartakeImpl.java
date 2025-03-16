@@ -4,9 +4,8 @@ import cn.bugstack.middleware.db.router.strategy.IDBRouterStrategy;
 import com.songqi.lottery.common.Constants;
 import com.songqi.lottery.common.Result;
 import com.songqi.lottery.domain.activity.model.req.PartakeReq;
-import com.songqi.lottery.domain.activity.model.vo.ActivityBillVO;
-import com.songqi.lottery.domain.activity.model.vo.DrawOrderVO;
-import com.songqi.lottery.domain.activity.model.vo.UserTakeActivityVO;
+import com.songqi.lottery.domain.activity.model.res.StockResult;
+import com.songqi.lottery.domain.activity.model.vo.*;
 import com.songqi.lottery.domain.activity.repository.IUserTakeActivityRepository;
 import com.songqi.lottery.domain.activity.service.partake.BaseActivityPartake;
 import com.songqi.lottery.domain.support.ids.IIdGenerator;
@@ -16,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import javax.annotation.Resource;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -43,6 +43,17 @@ public class ActivityPartakeImpl extends BaseActivityPartake {
     protected UserTakeActivityVO queryNoConsumedTakeActivityOrder(Long activityId, String uId) {
         return userTakeActivityRepository.queryNoConsumedTakeActivityOrder(activityId, uId);
     }
+
+    @Override
+    protected StockResult subtractionActivityStockByRedis(String uId, Long activityId, Integer stockCount) {
+        return activityRepository.subtractionActivityStockByRedis(uId, activityId, stockCount);
+    }
+
+    @Override
+    protected void recoverActivityCacheStockByRedis(Long activityId, String tokenKey, String code) {
+        activityRepository.recoverActivityCacheStockByRedis(activityId, tokenKey, code);
+    }
+
     @Override
     protected Result checkActivityBill(PartakeReq partake, ActivityBillVO bill) {
         // 校验：活动状态
@@ -139,4 +150,25 @@ public class ActivityPartakeImpl extends BaseActivityPartake {
     public void updateInvoiceMqState(String uId, Long orderId, Integer mqState) {
         userTakeActivityRepository.updateInvoiceMqState(uId, orderId, mqState);
     }
+
+    @Override
+    public List<InvoiceVO> scanInvoiceMqState(int dbCount, int tbCount) {
+        try {
+            // 设置路由
+            dbRouter.setDBKey(dbCount);
+            dbRouter.setTBKey(tbCount);
+
+            // 查询数据
+            return userTakeActivityRepository.scanInvoiceMqState();
+        } finally {
+            dbRouter.clear();
+        }
+    }
+
+    @Override
+    public void updateActivityStock(ActivityPartakeRecordVO activityPartakeRecordVO) {
+        userTakeActivityRepository.updateActivityStock(activityPartakeRecordVO);
+    }
+
+
 }

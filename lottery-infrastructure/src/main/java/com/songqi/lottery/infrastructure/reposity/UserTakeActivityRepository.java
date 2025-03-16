@@ -1,19 +1,25 @@
 package com.songqi.lottery.infrastructure.reposity;
 
 import com.songqi.lottery.common.Constants;
+import com.songqi.lottery.domain.activity.model.vo.ActivityPartakeRecordVO;
 import com.songqi.lottery.domain.activity.model.vo.DrawOrderVO;
+import com.songqi.lottery.domain.activity.model.vo.InvoiceVO;
 import com.songqi.lottery.domain.activity.model.vo.UserTakeActivityVO;
 import com.songqi.lottery.domain.activity.repository.IUserTakeActivityRepository;
+import com.songqi.lottery.infrastructure.dao.IActivityDao;
 import com.songqi.lottery.infrastructure.dao.IUserStrategyExportDao;
 import com.songqi.lottery.infrastructure.dao.IUserTakeActivityCountDao;
 import com.songqi.lottery.infrastructure.dao.IUserTakeActivityDao;
+import com.songqi.lottery.infrastructure.po.Activity;
 import com.songqi.lottery.infrastructure.po.UserStrategyExport;
 import com.songqi.lottery.infrastructure.po.UserTakeActivity;
 import com.songqi.lottery.infrastructure.po.UserTakeActivityCount;
 import org.springframework.stereotype.Repository;
 
 import javax.annotation.Resource;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
 /**
  * Date:2025/3/15
@@ -22,6 +28,9 @@ import java.util.Date;
  */
 @Repository
 public class UserTakeActivityRepository implements IUserTakeActivityRepository {
+
+    @Resource
+    private IActivityDao activityDao;
 
     @Resource
     private IUserTakeActivityCountDao userTakeActivityCountDao;
@@ -138,5 +147,32 @@ public class UserTakeActivityRepository implements IUserTakeActivityRepository {
         userStrategyExport.setMqState(mqState);
         userStrategyExportDao.updateInvoiceMqState(userStrategyExport);
 
+    }
+
+    @Override
+    public List<InvoiceVO> scanInvoiceMqState() {
+        // 查询发送MQ失败和超时30分钟，未发送MQ的数据
+        List<UserStrategyExport> userStrategyExportList = userStrategyExportDao.scanInvoiceMqState();
+        // 转换对象
+        List<InvoiceVO> invoiceVOList = new ArrayList<>(userStrategyExportList.size());
+        for (UserStrategyExport userStrategyExport : userStrategyExportList) {
+            InvoiceVO invoiceVO = new InvoiceVO();
+            invoiceVO.setuId(userStrategyExport.getuId());
+            invoiceVO.setOrderId(userStrategyExport.getOrderId());
+            invoiceVO.setAwardId(userStrategyExport.getAwardId());
+            invoiceVO.setAwardType(userStrategyExport.getAwardType());
+            invoiceVO.setAwardName(userStrategyExport.getAwardName());
+            invoiceVO.setAwardContent(userStrategyExport.getAwardContent());
+            invoiceVOList.add(invoiceVO);
+        }
+        return invoiceVOList;
+    }
+
+    @Override
+    public void updateActivityStock(ActivityPartakeRecordVO activityPartakeRecordVO) {
+        Activity activity = new Activity();
+        activity.setActivityId(activityPartakeRecordVO.getActivityId());
+        activity.setStockSurplusCount(activityPartakeRecordVO.getStockSurplusCount());
+        activityDao.updateActivityStock(activity);
     }
 }

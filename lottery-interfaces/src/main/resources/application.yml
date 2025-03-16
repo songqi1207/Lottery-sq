@@ -2,6 +2,18 @@ server:
   port: 8080
 
 spring:
+  # Redis 云服务器搭建后配置并重启 【否则会 Unable to connect to 39.96.*.*:6379】
+  # 防火墙放行：firewall-cmd --zone=public --add-port=6379/tcp --permanent
+  # 防火墙重启：firewall-cmd --reload
+  # redis.conf 注释掉 bind 127.0.0.1
+  # redis.conf protected-mode yes 改为 protected-mode no
+  redis:
+    database: 0
+    host: 117.72.127.180    # Redis服务器地址，修改为你的地址
+    port: 6379              # Redis服务器连接端口
+    password: 1234          # Redis服务器连接密码（默认为空）
+    timeout: 3000           # Redis服务器链接超时配置
+
   kafka:
     bootstrap-servers: localhost:9092
     producer:
@@ -48,17 +60,17 @@ mini-db-router:
       routerKey: uId
       list: db01,db02
       db00:
-        driver-class-name: com.mysql.jdbc.Driver
+        driver-class-name: com.mysql.cj.jdbc.Driver
         url: jdbc:mysql://127.0.0.1:13306/lottery?useUnicode=true
         username: root
         password: 123456
       db01:
-        driver-class-name: com.mysql.jdbc.Driver
+        driver-class-name: com.mysql.cj.jdbc.Driver
         url: jdbc:mysql://127.0.0.1:13306/lottery_01?useUnicode=true
         username: root
         password: 123456
       db02:
-        driver-class-name: com.mysql.jdbc.Driver
+        driver-class-name: com.mysql.cj.jdbc.Driver
         url: jdbc:mysql://127.0.0.1:13306/lottery_02?useUnicode=true
         username: root
         password: 123456

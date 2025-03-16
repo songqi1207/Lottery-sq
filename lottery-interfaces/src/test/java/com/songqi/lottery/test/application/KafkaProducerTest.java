@@ -1,6 +1,9 @@
 package com.songqi.lottery.test.application;
 
+import com.alibaba.fastjson.JSON;
 import com.songqi.lottery.application.mq.producer.KafkaProducer;
+import com.songqi.lottery.application.process.req.DrawProcessReq;
+import com.songqi.lottery.application.process.res.DrawProcessResult;
 import com.songqi.lottery.common.Constants;
 import com.songqi.lottery.domain.activity.model.vo.InvoiceVO;
 import org.junit.Test;
@@ -22,6 +25,7 @@ import javax.annotation.Resource;
 public class KafkaProducerTest {
 
     private Logger logger = LoggerFactory.getLogger(KafkaProducerTest.class);
+
 
     @Resource
     private KafkaProducer kafkaProducer;
@@ -45,4 +49,6 @@ public class KafkaProducerTest {
             Thread.sleep(10000);
         }
     }
+
+
 }
