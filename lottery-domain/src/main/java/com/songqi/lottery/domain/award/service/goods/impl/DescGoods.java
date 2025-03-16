@@ -16,19 +16,13 @@ import org.springframework.stereotype.Component;
 @Slf4j
 @Component
 public class DescGoods extends BaseDistribution implements IDistributionGoods {
+
     @Override
     public DistributionRes doDistribution(GoodsReq req) {
 
-        // 模拟调用描述类
-        log.info("模拟调用文字类 uId：{} awardContent：{}", req.getuId(), req.getAwardContent());
-
-        super.updateUserAwardState(req.getuId(), req.getOrderId(), req.getAwardId(), Constants.AwardState.SUCCESS.getCode(), Constants.AwardState.SUCCESS.getInfo());
+        super.updateUserAwardState(req.getuId(), req.getOrderId(), req.getAwardId(), Constants.GrantState.COMPLETE.getCode());
 
         return new DistributionRes(req.getuId(), Constants.AwardState.SUCCESS.getCode(), Constants.AwardState.SUCCESS.getInfo());
     }
 
-    @Override
-    public Integer getDistributionGoodsName() {
-        return Constants.AwardType.DESC.getCode();
-    }
 }

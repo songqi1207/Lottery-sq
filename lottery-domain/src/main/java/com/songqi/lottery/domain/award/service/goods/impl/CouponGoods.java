@@ -21,12 +21,8 @@ public class CouponGoods extends BaseDistribution implements IDistributionGoods 
     public DistributionRes doDistribution(GoodsReq req) {
         log.info("模拟调用优惠券发放接口 uId：{} awardContent：{}", req.getuId(), req.getAwardContent());
 
-        super.updateUserAwardState(req.getuId(), req.getOrderId(), req.getAwardId(), Constants.AwardState.SUCCESS.getCode(), Constants.AwardState.SUCCESS.getInfo());
+        super.updateUserAwardState(req.getuId(), req.getOrderId(), req.getAwardId(), Constants.AwardState.SUCCESS.getCode());
         return new DistributionRes(req.getuId(),  Constants.AwardState.SUCCESS.getCode(), Constants.AwardState.SUCCESS.getInfo());
     }
 
-    @Override
-    public Integer getDistributionGoodsName() {
-        return Constants.AwardType.CouponGoods.getCode();
-    }
 }

@@ -12,8 +12,6 @@ import javax.annotation.Resource;
  */
 @Slf4j
 public abstract class BaseDistribution {
-    @Resource
-    private IOrderRepository awardRepository;
 
     /**
      * 更新奖品发放状态
@@ -24,8 +22,10 @@ public abstract class BaseDistribution {
      * @param awardState 奖品状态
      * @param awardStateInfo 奖品状态详细
      */
-    protected void updateUserAwardState(String uId, String orderId, String awardId, Integer awardState, String awardStateInfo) {
-        // TODO 后期添加更新分库分表中，用户个人的抽奖记录表中奖品发奖状态
-        log.info("TODO 后期添加更新分库分表中，用户个人的抽奖记录表中奖品发奖状态 uId：{}", uId);
+    @Resource
+    private IOrderRepository awardRepository;
+
+    protected void updateUserAwardState(String uId, Long orderId, String awardId, Integer grantState) {
+        awardRepository.updateUserAwardState(uId, orderId, awardId, grantState);
     }
 }

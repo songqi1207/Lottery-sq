@@ -17,10 +17,5 @@ public interface IDistributionGoods {
      */
     DistributionRes doDistribution(GoodsReq req);
 
-    /**
-     * 获取奖品发放形式code
-     * @return
-     */
-    Integer getDistributionGoodsName();
 
 }
