@@ -80,7 +80,14 @@
             <artifactId>mapstruct-processor</artifactId>
         </dependency>
         <!-- MapStruct end -->
-    <!-- 业务包 -->
+        <!-- kafka-->
+        <dependency>
+            <groupId>org.springframework.kafka</groupId>
+            <artifactId>spring-kafka</artifactId>
+        </dependency>
+
+
+        <!-- 业务包 -->
     <dependency>
         <groupId>com.songqi</groupId>
         <artifactId>lottery-application</artifactId>
